@@ -1,0 +1,37 @@
+# Production / VPS overlay with strict CPU & memory caps and Caddy auto-HTTPS.
+# Usage:
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+services:
+  db:
+    ports: []
+    cpus: "0.5"
+    mem_limit: 512m
+
+  app:
+    ports: []
+    cpus: "0.5"
+    mem_limit: 384m
+    environment:
+      APP_ENV: production
+      LLM_MODE: ${LLM_MODE:-mock}
+      EMBEDDING_MODE: ${EMBEDDING_MODE:-local_hash}
+      ALLOW_BYOK_HEADERS: "true"
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - app
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    cpus: "0.25"
+    mem_limit: 128m
+
+volumes:
+  caddy_data:
+  caddy_config:

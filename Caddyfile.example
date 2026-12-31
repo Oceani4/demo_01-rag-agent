@@ -1,0 +1,7 @@
+# Copy to Caddyfile and replace with your domain or <vps-ip>.sslip.io
+rag.example.com {
+    reverse_proxy app:8000 {
+        flush_interval -1
+    }
+    encode gzip
+}

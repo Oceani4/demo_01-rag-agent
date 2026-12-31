@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_DB: rag_ops
+          POSTGRES_USER: rag_ops
+          POSTGRES_PASSWORD: rag_ops_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U rag_ops -d rag_ops"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgresql+psycopg://rag_ops:rag_ops_ci@localhost:5432/rag_ops
+      LLM_MODE: mock
+      EMBEDDING_MODE: local_hash
+      EMBEDDING_DIM: "768"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Set up Python 3.12
+        run: uv python install 3.12
+
+      - name: Install dependencies
+        run: uv sync --frozen
+
+      - name: Lint and format check
+        run: |
+          uv run --no-sync ruff check .
+          uv run --no-sync ruff format --check .
+
+      - name: Type check
+        run: uv run --no-sync mypy src tests
+
+      - name: Run migrations and seed KB
+        run: |
+          uv run --no-sync alembic upgrade head
+          uv run --no-sync python scripts/seed.py
+
+      - name: Run unit and integration tests
+        run: uv run --no-sync pytest -v
+
+      - name: Run evals (mock mode, strict)
+        run: uv run --no-sync python -m evals.run --strict --report /tmp/eval_report.md

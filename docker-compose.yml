@@ -1,0 +1,40 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-rag_ops}
+      POSTGRES_USER: ${POSTGRES_USER:-rag_ops}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-rag_ops_dev}
+    ports:
+      - "127.0.0.1:${POSTGRES_HOST_PORT:-5433}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-rag_ops} -d ${POSTGRES_DB:-rag_ops}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-rag_ops}:${POSTGRES_PASSWORD:-rag_ops_dev}@db:5432/${POSTGRES_DB:-rag_ops}
+      LLM_MODE: ${LLM_MODE:-mock}
+      EMBEDDING_MODE: ${EMBEDDING_MODE:-local_hash}
+    ports:
+      - "127.0.0.1:${APP_PORT:-8000}:8000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+volumes:
+  pgdata:

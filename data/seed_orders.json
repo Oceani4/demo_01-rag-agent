@@ -1,0 +1,74 @@
+[
+  {
+    "order_code": "ORD-1041",
+    "customer_name": "ООО «Вектор Логистика»",
+    "customer_email": "billing@vector-log.example",
+    "plan": "starter",
+    "category": "subscription",
+    "amount_rub": 3500,
+    "status": "paid",
+    "days_ago": 5,
+    "incident_code": null,
+    "incident_downtime_hours": null
+  },
+  {
+    "order_code": "ORD-1042",
+    "customer_name": "ИП Соколова М.А. (СеверМаркет)",
+    "customer_email": "m.sokolova@severmarket.example",
+    "plan": "business",
+    "category": "subscription",
+    "amount_rub": 18900,
+    "status": "paid",
+    "days_ago": 10,
+    "incident_code": "SEV-1",
+    "incident_downtime_hours": 5.0
+  },
+  {
+    "order_code": "ORD-1043",
+    "customer_name": "ООО «Альфа-Склад»",
+    "customer_email": "ops@alfa-sklad.example",
+    "plan": "business",
+    "category": "subscription",
+    "amount_rub": 12000,
+    "status": "paid",
+    "days_ago": 45,
+    "incident_code": null,
+    "incident_downtime_hours": null
+  },
+  {
+    "order_code": "ORD-1044",
+    "customer_name": "ЗАО «ТехноСнаб»",
+    "customer_email": "it@tehnosnab.example",
+    "plan": "business",
+    "category": "custom_integration",
+    "amount_rub": 35000,
+    "status": "paid",
+    "days_ago": 3,
+    "incident_code": null,
+    "incident_downtime_hours": null
+  },
+  {
+    "order_code": "ORD-1045",
+    "customer_name": "АО «Меридиан Трейд»",
+    "customer_email": "finance@meridian.example",
+    "plan": "enterprise",
+    "category": "subscription",
+    "amount_rub": 59000,
+    "status": "paid",
+    "days_ago": 7,
+    "incident_code": null,
+    "incident_downtime_hours": null
+  },
+  {
+    "order_code": "ORD-1099",
+    "customer_name": "ООО «Спорный Контур»",
+    "customer_email": "audit@disputed.example",
+    "plan": "enterprise",
+    "category": "subscription",
+    "amount_rub": 90000,
+    "status": "disputed",
+    "days_ago": 20,
+    "incident_code": null,
+    "incident_downtime_hours": null
+  }
+]
